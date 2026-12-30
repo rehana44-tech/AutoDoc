@@ -52,5 +52,67 @@ void shouldExtractInterfaceNames() {
 
     assertEquals(List.of("Printable", "Drawable"), result);
 }
-    
+@Test
+void shouldExtractMethodNames() {
+
+    JavaCodeAnalyzer analyzer = new JavaCodeAnalyzer();
+
+    String sourceCode = """
+            class Student {
+                void study() {}
+                void attendClass() {}
+            }
+
+            class Teacher {
+                void teach() {}
+            }
+            """;
+
+    List<String> result = analyzer.extractMethodNames(sourceCode);
+
+    assertEquals(
+            List.of("study", "attendClass", "teach"),
+            result
+    );
+}
+@Test
+void shouldExtractFieldNames() {
+
+    JavaCodeAnalyzer analyzer = new JavaCodeAnalyzer();
+
+    String sourceCode = """
+            class Student {
+                String name, nickname;
+                int age;
+                double gpa;
+            }
+            """;
+
+    List<String> result = analyzer.extractFieldNames(sourceCode);
+
+    assertEquals(
+            List.of("name", "nickname", "age", "gpa"),
+            result
+    );
+}
+@Test
+void shouldExtractConstructorNames() {
+
+    JavaCodeAnalyzer analyzer = new JavaCodeAnalyzer();
+
+    String sourceCode = """
+            class Student {
+                Student() {}
+            }
+
+            class Teacher {
+                Teacher(String name) {}
+            }
+            """;
+
+    List<String> result = analyzer.extractConstructorNames(sourceCode);
+
+    assertEquals(List.of("Student", "Teacher"), result);
+}
+
 }
