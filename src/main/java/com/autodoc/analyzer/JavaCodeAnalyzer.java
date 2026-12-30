@@ -31,4 +31,22 @@ public List<String> extractClassNames(String sourceCode) {
 
     return classNames;
 }
+public List<String> extractInterfaceNames(String sourceCode) {
+
+    CompilationUnit compilationUnit = parse(sourceCode);
+
+    List<String> interfaceNames = new ArrayList<>();
+
+    List<ClassOrInterfaceDeclaration> declarations =
+            compilationUnit.findAll(ClassOrInterfaceDeclaration.class);
+
+    for (ClassOrInterfaceDeclaration declaration : declarations) {
+
+        if (declaration.isInterface()) {
+            interfaceNames.add(declaration.getNameAsString());
+        }
+    }
+
+    return interfaceNames;
+}
 }

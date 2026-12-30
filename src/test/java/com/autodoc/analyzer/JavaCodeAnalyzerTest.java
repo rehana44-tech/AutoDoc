@@ -36,5 +36,21 @@ void shouldExtractClassNames() {
 
     assertEquals(List.of("Student", "Teacher"), result);
 }
+@Test
+void shouldExtractInterfaceNames() {
+
+    JavaCodeAnalyzer analyzer = new JavaCodeAnalyzer();
+
+    String sourceCode = """
+            class Student {}
+            interface Printable {}
+            class Teacher {}
+            interface Drawable {}
+            """;
+
+    List<String> result = analyzer.extractInterfaceNames(sourceCode);
+
+    assertEquals(List.of("Printable", "Drawable"), result);
+}
     
 }
