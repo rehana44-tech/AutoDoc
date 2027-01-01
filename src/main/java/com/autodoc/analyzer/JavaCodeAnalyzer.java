@@ -2,6 +2,8 @@ package com.autodoc.analyzer;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.autodoc.model.RelationshipInfo;
+import com.autodoc.model.RelationshipType;
 import com.github.javaparser.StaticJavaParser;
 import com.github.javaparser.ast.CompilationUnit;
 import com.github.javaparser.ast.body.ClassOrInterfaceDeclaration;
@@ -103,38 +105,40 @@ public List<String> extractConstructorNames(String sourceCode) {
 
     return constructorNames;
 }
-public List<String> extractParentClassNames(String sourceCode) {
 
-    CompilationUnit compilationUnit = parse(sourceCode);
 
-    List<String> parentClassNames = new ArrayList<>();
+public List<RelationshipInfo> extractRelationships(String sourceCode) {
+CompilationUnit compilationUnit = parse(sourceCode);
 
-    List<ClassOrInterfaceDeclaration> declarations =
-            compilationUnit.findAll(ClassOrInterfaceDeclaration.class);
+List<RelationshipInfo> relationships = new ArrayList<>();
 
-    for (ClassOrInterfaceDeclaration declaration : declarations) {
+List<ClassOrInterfaceDeclaration> declarations =
+        compilationUnit.findAll(ClassOrInterfaceDeclaration.class);
+        for (ClassOrInterfaceDeclaration declaration : declarations) {
 
-        declaration.getExtendedTypes().forEach(parent ->
-                parentClassNames.add(parent.getNameAsString()));
-    }
+    declaration.getExtendedTypes().forEach(parent -> {
 
-    return parentClassNames;
+        relationships.add(
+                new RelationshipInfo(
+                        declaration.getNameAsString(),
+                        parent.getNameAsString(),
+                        RelationshipType.EXTENDS
+                )
+        );
+    declaration.getImplementedTypes().forEach(interfaceType -> {
+
+    relationships.add(
+            new RelationshipInfo(
+                    declaration.getNameAsString(),
+                    interfaceType.getNameAsString(),
+                    RelationshipType.IMPLEMENTS
+            )
+    );
+
+});
+    });
 }
-public List<String> extractImplementedInterfaceNames(String sourceCode) {
-
-    CompilationUnit compilationUnit = parse(sourceCode);
-
-    List<String> interfaceNames = new ArrayList<>();
-
-    List<ClassOrInterfaceDeclaration> declarations =
-            compilationUnit.findAll(ClassOrInterfaceDeclaration.class);
-
-    for (ClassOrInterfaceDeclaration declaration : declarations) {
-
-        declaration.getImplementedTypes().forEach(interfaceType ->
-                interfaceNames.add(interfaceType.getNameAsString()));
-    }
-
-    return interfaceNames;
+return relationships;
 }
+
 }

@@ -5,6 +5,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import org.junit.jupiter.api.Test;
 
+import com.autodoc.model.RelationshipInfo;
+import com.autodoc.model.RelationshipType;
 import com.github.javaparser.ast.CompilationUnit;
 public class JavaCodeAnalyzerTest {
       @Test
@@ -114,33 +116,46 @@ void shouldExtractConstructorNames() {
 
     assertEquals(List.of("Student", "Teacher"), result);
 }
+
 @Test
-void shouldExtractParentClassNames() {
+void shouldExtractCompleteRelationships() {
 JavaCodeAnalyzer analyzer=new JavaCodeAnalyzer();
+
     String sourceCode = """
-            class Dog extends Animal {
+            class Dog extends Animal implements Pet, Trainable {
             }
 
-            interface Pet extends LivingThing {
+            class Cat extends Mammal implements Pet {
             }
             """;
 
-    List<String> parentNames =
-            analyzer.extractParentClassNames(sourceCode);
+    List<RelationshipInfo> relationships =
+            analyzer.extractRelationships(sourceCode);
 
-    assertEquals(List.of("Animal", "LivingThing"), parentNames);
-}
-@Test
-void shouldExtractImplementedInterfaceNames() {
-JavaCodeAnalyzer analyzer=new JavaCodeAnalyzer();
-    String sourceCode = """
-            class Dog implements Pet, Trainable {
-            }
-            """;
+    assertEquals(5, relationships.size());
 
-    List<String> interfaceNames =
-            analyzer.extractImplementedInterfaceNames(sourceCode);
+    assertEquals("Dog", relationships.get(0).getSourceName());
+    assertEquals("Animal", relationships.get(0).getTargetName());
+    assertEquals(RelationshipType.EXTENDS,
+            relationships.get(0).getRelationshipType());
 
-    assertEquals(List.of("Pet", "Trainable"), interfaceNames);
+    assertEquals("Dog", relationships.get(1).getSourceName());
+    assertEquals("Pet", relationships.get(1).getTargetName());
+    assertEquals(RelationshipType.IMPLEMENTS,
+            relationships.get(1).getRelationshipType());
+
+    assertEquals("Dog", relationships.get(2).getSourceName());
+    assertEquals("Trainable", relationships.get(2).getTargetName());
+    assertEquals(RelationshipType.IMPLEMENTS,
+            relationships.get(2).getRelationshipType());
+
+    assertEquals("Cat", relationships.get(3).getSourceName());
+    assertEquals("Mammal", relationships.get(3).getTargetName());
+    assertEquals(RelationshipType.EXTENDS,
+            relationships.get(3).getRelationshipType());
+    assertEquals("Cat", relationships.get(4).getSourceName());
+assertEquals("Pet", relationships.get(4).getTargetName());
+assertEquals(RelationshipType.IMPLEMENTS,
+        relationships.get(4).getRelationshipType());        
 }
 }
