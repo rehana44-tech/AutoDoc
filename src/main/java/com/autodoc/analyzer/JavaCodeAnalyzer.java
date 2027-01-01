@@ -103,4 +103,38 @@ public List<String> extractConstructorNames(String sourceCode) {
 
     return constructorNames;
 }
+public List<String> extractParentClassNames(String sourceCode) {
+
+    CompilationUnit compilationUnit = parse(sourceCode);
+
+    List<String> parentClassNames = new ArrayList<>();
+
+    List<ClassOrInterfaceDeclaration> declarations =
+            compilationUnit.findAll(ClassOrInterfaceDeclaration.class);
+
+    for (ClassOrInterfaceDeclaration declaration : declarations) {
+
+        declaration.getExtendedTypes().forEach(parent ->
+                parentClassNames.add(parent.getNameAsString()));
+    }
+
+    return parentClassNames;
+}
+public List<String> extractImplementedInterfaceNames(String sourceCode) {
+
+    CompilationUnit compilationUnit = parse(sourceCode);
+
+    List<String> interfaceNames = new ArrayList<>();
+
+    List<ClassOrInterfaceDeclaration> declarations =
+            compilationUnit.findAll(ClassOrInterfaceDeclaration.class);
+
+    for (ClassOrInterfaceDeclaration declaration : declarations) {
+
+        declaration.getImplementedTypes().forEach(interfaceType ->
+                interfaceNames.add(interfaceType.getNameAsString()));
+    }
+
+    return interfaceNames;
+}
 }

@@ -114,5 +114,33 @@ void shouldExtractConstructorNames() {
 
     assertEquals(List.of("Student", "Teacher"), result);
 }
+@Test
+void shouldExtractParentClassNames() {
+JavaCodeAnalyzer analyzer=new JavaCodeAnalyzer();
+    String sourceCode = """
+            class Dog extends Animal {
+            }
 
+            interface Pet extends LivingThing {
+            }
+            """;
+
+    List<String> parentNames =
+            analyzer.extractParentClassNames(sourceCode);
+
+    assertEquals(List.of("Animal", "LivingThing"), parentNames);
+}
+@Test
+void shouldExtractImplementedInterfaceNames() {
+JavaCodeAnalyzer analyzer=new JavaCodeAnalyzer();
+    String sourceCode = """
+            class Dog implements Pet, Trainable {
+            }
+            """;
+
+    List<String> interfaceNames =
+            analyzer.extractImplementedInterfaceNames(sourceCode);
+
+    assertEquals(List.of("Pet", "Trainable"), interfaceNames);
+}
 }
